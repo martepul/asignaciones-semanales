@@ -1217,6 +1217,130 @@ td {
     }
 }
 
+@media (max-width: 850px) {
+    body {
+        padding: 10px 10px calc(16px + env(safe-area-inset-bottom));
+    }
+
+    .header-flex {
+        gap: 10px;
+        margin-bottom: 12px;
+        padding-bottom: 12px;
+    }
+
+    .header-title {
+        font-size: clamp(1.25rem, 6vw, 1.75rem);
+    }
+
+    #header-actions {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100% !important;
+        gap: 7px;
+        overflow: visible;
+    }
+
+    #header-actions > button,
+    #toggleSidebar {
+        width: 100%;
+        min-width: 0;
+        min-height: 42px;
+        padding: 8px 6px;
+        text-align: center;
+        white-space: normal;
+    }
+
+    #contenedorBotonesDinamicos {
+        display: none !important;
+    }
+
+    .export-controls {
+        display: grid !important;
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .export-controls .control-group {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .btn-export {
+        width: 100%;
+        min-height: 44px;
+    }
+
+    .table-container {
+        padding: 7px;
+        border-radius: 16px;
+    }
+
+    .main-layout {
+        gap: 0;
+    }
+
+    .sidebar-overlay {
+        position: fixed;
+        z-index: 9998;
+        inset: 0;
+        visibility: hidden;
+        background: rgba(15, 23, 42, 0.38);
+        backdrop-filter: blur(3px);
+        opacity: 0;
+        transition: opacity 180ms ease, visibility 180ms ease;
+    }
+
+    .main-layout:not(.sidebar-hidden) .sidebar-overlay {
+        visibility: visible;
+        opacity: 1;
+    }
+
+    .sidebar {
+        position: fixed;
+        z-index: 9999;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        max-width: none;
+        height: min(78dvh, 720px);
+        max-height: calc(78dvh - env(safe-area-inset-top));
+        padding: 18px 14px calc(18px + env(safe-area-inset-bottom));
+        border-radius: 22px 22px 0 0;
+        border-bottom: none !important;
+        box-sizing: border-box;
+        transform: translateY(0);
+        transition: transform 220ms ease, visibility 220ms ease;
+    }
+
+    .main-layout.sidebar-hidden .sidebar {
+        visibility: hidden;
+        transform: translateY(100%);
+        pointer-events: none;
+    }
+}
+
+@media (max-width: 380px) {
+    body {
+        padding-inline: 7px;
+    }
+
+    #header-actions {
+        gap: 5px;
+    }
+
+    #header-actions > button,
+    #toggleSidebar {
+        min-height: 40px;
+        padding-inline: 4px;
+        font-size: 0.72rem;
+    }
+
+    .header-title {
+        font-size: 1.18rem;
+    }
+}
+
 
 /* =========================================================
    REDISEÑO — se carga al FINAL (después de style.css,

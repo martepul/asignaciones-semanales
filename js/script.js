@@ -75,6 +75,23 @@ function obtenerCategoriaBosquejo(numeroStr) {
 document.addEventListener('DOMContentLoaded', () => {
     applyTheme();
 
+    if (window.matchMedia('(max-width: 850px)').matches) {
+        const layout = document.querySelector('.main-layout');
+        if (layout) layout.classList.add('sidebar-hidden');
+        const icon = document.getElementById('sidebarIcon');
+        const text = document.getElementById('sidebarText');
+        if (icon) icon.innerText = '➡️';
+        if (text) text.innerText = 'Mostrar Panel';
+    }
+
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js').catch((error) => {
+                console.warn('No se pudo registrar el service worker.', error);
+            });
+        });
+    }
+
     // Sincronizar checkbox de extras
     const checkExtras = document.getElementById('checkIncluirExtras');
     if (checkExtras) checkExtras.checked = incluirExtrasSabado;
