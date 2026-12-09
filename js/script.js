@@ -831,18 +831,21 @@ function actualizarTodo() {
 }
 
 function exportarPDF() {
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+        alert("No se pudo cargar la herramienta para exportar PDF.");
+        return;
+    }
+
     const { jsPDF } = window.jspdf;
-    const doc = new jsPDF('p', 'mm', 'a4');
+    const doc = new jsPDF('portrait', 'mm', 'letter');
     const pageWidth = doc.internal.pageSize.getWidth();
     const pageHeight = doc.internal.pageSize.getHeight();
-
-    // 1. OBTENER VALORES
     const tituloPrincipal = (document.getElementById('pdfTitle') ? document.getElementById('pdfTitle').value : 'PROGRAMA') || 'PROGRAMA';
     const subtituloPersonalizado = document.getElementById('pdfSubtitle') ? document.getElementById('pdfSubtitle').value : '';
-    const estiloElegido = (document.getElementById('pdfStyle') ? document.getElementById('pdfStyle').value : 'moderno') || 'moderno';
+    const estiloElegido = (document.getElementById('pdfStyle') ? document.getElementById('pdfStyle').value : 'meetgen') || 'meetgen';
 
-    // 2. DICCIONARIO DE TEMAS SEGURO
     const temas = {
+        meetgen: { primary: [96, 95, 75], secondary: [233, 232, 216], text: [96, 95, 75], table: 'grid', accent: true, line: [182, 128, 54] },
         moderno: { primary: [45, 69, 97], secondary: [245, 248, 250], text: [30, 30, 30], table: 'grid', accent: true },
         clasico: { primary: [0, 0, 0], secondary: [240, 240, 240], text: [0, 0, 0], table: 'striped', accent: false },
         minimalista: { primary: [60, 60, 60], secondary: [255, 255, 255], text: [40, 40, 40], table: 'plain', accent: false },
@@ -858,8 +861,6 @@ function exportarPDF() {
     };
 
     const config = temas[estiloElegido] || temas.moderno;
-
-    // 3. PREPARAR DATOS
     const rolesPlano = [];
     columnasElegidas.forEach(col => {
         for (let i = 0; i < col.cantidad; i++) rolesPlano.push(`${col.id}_${i}`);
@@ -883,45 +884,42 @@ function exportarPDF() {
         meses[nombreMes].push(f);
     });
 
-    let currentY = 20;
-
-    // 4. GENERACIÓN POR MES
+    let currentY = 12;
     Object.keys(meses).forEach((nombreMes, index) => {
-        if (index > 0 && currentY > pageHeight - 60) {
+        if (index > 0 && currentY > pageHeight - 38) {
             doc.addPage();
-            currentY = 20;
+            currentY = 12;
         }
 
-        // Encabezado principal
-        if (index === 0 || currentY === 20) {
+        if (index === 0) {
             if (config.accent) {
                 doc.setFillColor(...(config.line || config.primary));
-                doc.rect(14, currentY - 6, 1.5, 12, 'F');
+                const headerHeight = subtituloPersonalizado ? 14 : 8;
+                doc.rect(10, currentY - 1, 2, headerHeight, 'F');
             }
             doc.setFont("helvetica", "bold");
             doc.setTextColor(...config.text);
-            doc.setFontSize(16);
-            doc.text(tituloPrincipal.toUpperCase(), (config.accent ? 18 : 14), currentY);
+            doc.setFontSize(17);
+            doc.text(tituloPrincipal.toUpperCase(), config.accent ? 15 : 10, currentY + 4);
 
             if (subtituloPersonalizado) {
                 doc.setFont("helvetica", "normal");
                 doc.setTextColor(100, 100, 100);
                 doc.setFontSize(9);
-                doc.text(subtituloPersonalizado, (config.accent ? 18 : 14), currentY + 6);
-                currentY += 18;
+                doc.text(subtituloPersonalizado, config.accent ? 15 : 10, currentY + 10);
+                currentY += 15;
             } else {
-                currentY += 12;
+                currentY += 10;
             }
         }
 
-        // Separador de Mes
         doc.setFillColor(...config.secondary);
-        doc.rect(14, currentY, pageWidth - 28, 8, 'F');
+        doc.roundedRect(10, currentY, pageWidth - 20, 7.5, 1.5, 1.5, 'F');
         doc.setFont("helvetica", "bold");
         doc.setTextColor(...(estiloElegido === 'clasico' ? [0, 0, 0] : config.primary));
-        doc.setFontSize(10);
-        doc.text(nombreMes.toUpperCase(), 18, currentY + 5.5);
-        currentY += 10;
+        doc.setFontSize(9.5);
+        doc.text(nombreMes.toUpperCase(), 13, currentY + 5);
+        currentY += 9;
 
         const bodyMes = [];
         meses[nombreMes].forEach((f, i) => {
@@ -929,10 +927,10 @@ function exportarPDF() {
             const diaStr = f.toLocaleDateString('es-ES', { weekday: 'short', day: '2-digit' }).replace('.', '').toUpperCase();
             const esFinde = f.getDay() === 6 || f.getDay() === 0;
             const colorFila = esFinde ? config.secondary : [255, 255, 255];
-
             const hasExtraRow = incluirExtrasSabado && esFinde && sabadoData[id];
-
-            const mainLineWidth = hasExtraRow ? { top: 0.1, bottom: 0, left: 0.1, right: 0.1 } : { top: 0.1, bottom: 0.1, left: 0.1, right: 0.1 };
+            const mainLineWidth = hasExtraRow
+                ? { top: 0.1, bottom: 0, left: 0.1, right: 0.1 }
+                : { top: 0.1, bottom: 0.1, left: 0.1, right: 0.1 };
 
             const fila = [{
                 content: diaStr,
@@ -959,7 +957,6 @@ function exportarPDF() {
             if (hasExtraRow) {
                 const s = sabadoData[id];
                 const info = `Conferenciante: ${s.conferenciante || '-'}   •   Bosquejo: N° ${s.bosquejo || '-'}   •   Tema: ${s.tema || '-'}   •   Hospitalidad: ${s.hospitalidad || '-'}`;
-
                 bodyMes.push([{
                     content: info,
                     colSpan: rolesPlano.length + 1,
@@ -969,25 +966,14 @@ function exportarPDF() {
                         textColor: config.text,
                         halign: 'left',
                         fillColor: colorFila,
-                        cellPadding: { top: 4, bottom: 4, left: 2, right: 2 },
+                        cellPadding: { top: 1.8, bottom: 1.8, left: 2, right: 2 },
                         lineWidth: { top: 0.1, bottom: 0.1, left: 0.1, right: 0.1 }
                     }
                 }]);
             }
-
-            if (i < meses[nombreMes].length - 1) {
-                bodyMes.push([{
-                    content: '',
-                    colSpan: rolesPlano.length + 1,
-                    styles: {
-                        minCellHeight: 2,
-                        fillColor: [255, 255, 255],
-                        lineWidth: 0,
-                        cellPadding: 0
-                    }
-                }]);
-            }
         });
+
+        const columnStyles = { 0: { cellWidth: 24, halign: 'center' } };
 
         doc.autoTable({
             head: head,
@@ -995,28 +981,36 @@ function exportarPDF() {
             startY: currentY,
             theme: config.table,
             styles: {
-                fontSize: rolesPlano.length > 5 ? 7 : 8,
-                cellPadding: 3,
+                fontSize: rolesPlano.length > 8 ? 6.2 : rolesPlano.length > 5 ? 6.7 : 7.4,
+                overflow: 'linebreak',
+                cellPadding: { top: 1.5, right: 1, bottom: 1.5, left: 1 },
                 lineColor: [200, 200, 200],
                 lineWidth: 0.1
             },
+            columnStyles,
             headStyles: {
                 fillColor: estiloElegido === 'minimalista' ? [255, 255, 255] : config.primary,
                 textColor: config.headerText || (estiloElegido === 'minimalista' ? [0, 0, 0] : [255, 255, 255]),
                 fontStyle: 'bold',
                 halign: 'center',
+                valign: 'middle',
+                cellPadding: { top: 2.2, right: 1.5, bottom: 2.2, left: 1.5 },
                 lineWidth: 0.1
             },
-            margin: { left: 14, right: 14 },
+            alternateRowStyles: {
+                fillColor: estiloElegido === 'minimalista' ? [255, 255, 255] : [249, 250, 247]
+            },
+            rowPageBreak: 'avoid',
+            margin: { top: 10, right: 10, bottom: 12, left: 10 },
             didDrawPage: (data) => {
                 const pageCount = doc.internal.getNumberOfPages();
                 doc.setFontSize(8);
                 doc.setTextColor(150, 150, 150);
-                doc.text("Página " + pageCount, pageWidth / 2, pageHeight - 10, { align: 'center' });
+                doc.text(`${tituloPrincipal}  •  Página ${pageCount}`, pageWidth / 2, pageHeight - 5, { align: 'center' });
             }
         });
 
-        currentY = doc.lastAutoTable.finalY + 6;
+        currentY = doc.lastAutoTable.finalY + 5;
     });
 
     const nombreArchivo = tituloPrincipal.replace(/[^a-z0-9]/gi, '_').toLowerCase();
