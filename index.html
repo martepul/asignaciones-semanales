@@ -27,6 +27,9 @@
             <button class="btn-random" onclick="asignarAleatoriamente()">🔀 Asignar Todo</button>
             <button class="btn-clear-manual" onclick="abrirModalLimpiezaManual()">Limpiar Manuales</button>
             <button class="btn-clear" onclick="limpiarAsignaciones()">Vaciar Todo</button>
+            <button type="button" class="btn-export-save" onclick="exportarGuardado()">💾 Guardar respaldo</button>
+            <button type="button" class="btn-import-save" onclick="document.getElementById('fileSave').click()">📂 Cargar respaldo</button>
+            <input type="file" id="fileSave" accept=".json,application/json" hidden>
             <button id="toggleSidebar" class="btn-theme" onclick="toggleSidebar()">
                 <span id="sidebarIcon" class="icon">⬅️</span>
                 <span id="sidebarText" class="text">Ocultar Panel</span>
