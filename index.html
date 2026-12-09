@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Programa de asignaciones semanales</title>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -12,7 +12,23 @@
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/tema-meetgen.css">
     <link rel="stylesheet" href="css/layout-refresh.css">
+    <link rel="icon" type="image/x-icon" href="icons/favicon.ico">
+    <link rel="manifest" href="manifest.webmanifest">
     <meta name="theme-color" content="#F9F4EA">
+    <script>
+        (function () {
+            var meta = document.querySelector('meta[name="theme-color"]');
+            function update() {
+                meta.setAttribute('content', document.documentElement.getAttribute('data-theme') === 'dark' ? '#273544' : '#F9F4EA');
+            }
+            update();
+            new MutationObserver(update).observe(document.documentElement, {
+                attributes: true,
+                attributeFilter: ['data-theme']
+            });
+        })();
+    </script>
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
 </head>
 
 <body>
@@ -103,6 +119,7 @@
             <button class="btn-export" onclick="exportarPDF()">📄 DESCARGAR PDF</button>
         </div>
 
+        <div class="sidebar-overlay" onclick="toggleSidebar()" aria-hidden="true"></div>
         <aside class="sidebar">
             <div class="control-group">
                 <h3>Título del PDF</h3>
