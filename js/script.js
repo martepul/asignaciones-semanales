@@ -789,14 +789,20 @@ function actualizarTodo() {
         let celdas = rolesPlano.map(rol => {
             const valor = manuales[id]?.[rol] || asignaciones[id]?.[rol] || "";
             const rolBase = rol.substring(0, rol.lastIndexOf('_'));
+            const columna = columnasElegidas.find(col => col.id === rolBase);
+            const indiceRol = Number(rol.substring(rol.lastIndexOf('_') + 1)) + 1;
+            const etiqueta = columna?.cantidad > 1 ? `${columna.label} ${indiceRol}` : (columna?.label || rolBase);
             const listaParaRol = obtenerHabilitadosParaRol(rolBase);
 
             return `<td>
-                <select class="${manuales[id]?.[rol] ? 'manual-selected' : ''}" 
-                        onchange="guardarManual('${id}', this.value, '${rol}')" ${estaBloqueado ? 'disabled' : ''}>
-                    <option value="">--</option>
-                    ${listaParaRol.map(n => `<option value="${n}" ${valor === n ? 'selected' : ''}>${n}</option>`).join('')}
-                </select>
+                <div class="assignment-field">
+                    <span class="assignment-label">${etiqueta}</span>
+                    <select class="${manuales[id]?.[rol] ? 'manual-selected' : ''}" aria-label="${etiqueta}"
+                            onchange="guardarManual('${id}', this.value, '${rol}')" ${estaBloqueado ? 'disabled' : ''}>
+                        <option value="">--</option>
+                        ${listaParaRol.map(n => `<option value="${n}" ${valor === n ? 'selected' : ''}>${n}</option>`).join('')}
+                    </select>
+                </div>
             </td>`;
         }).join('');
 
@@ -805,9 +811,9 @@ function actualizarTodo() {
         fila.innerHTML = `
             <td class="date-cell"><b>${f.toLocaleDateString('es-ES', { weekday: 'short' })}</b> ${f.toLocaleDateString('es-ES', { day: '2-digit' })}</td>
             ${celdas}
-            <td><button onclick="toggleBloqueo('${id}')">${estaBloqueado ? '🔒' : '🔓'}</button></td>
-            <td><button onclick="asignarFila('${id}')" ${estaBloqueado ? 'disabled' : ''}>+</button></td>
-            <td><button onclick="borrarFila('${id}')" ${estaBloqueado ? 'disabled' : ''}>🗑️</button></td>`;
+            <td><button class="row-action-lock" aria-label="${estaBloqueado ? 'Desbloquear' : 'Bloquear'} ${f.toLocaleDateString('es-ES')}" onclick="toggleBloqueo('${id}')">${estaBloqueado ? '🔒' : '🔓'}</button></td>
+            <td><button class="row-action-assign" aria-label="Asignar automáticamente ${f.toLocaleDateString('es-ES')}" onclick="asignarFila('${id}')" ${estaBloqueado ? 'disabled' : ''}>+</button></td>
+            <td><button class="row-action-clear" aria-label="Borrar asignaciones de ${f.toLocaleDateString('es-ES')}" onclick="borrarFila('${id}')" ${estaBloqueado ? 'disabled' : ''}>🗑️</button></td>`;
         tablaBody.appendChild(fila);
 
         // FILA EXTRA SOLO SI ESTÁ ACTIVADA

@@ -2397,3 +2397,153 @@ thead th:last-child {
         transform: none !important;
     }
 }
+
+@media (max-width: 850px) {
+    #cuerpoTabla tr:has(.date-cell) {
+        display: flex !important;
+        flex-flow: row wrap;
+        gap: 0 8px;
+        padding: 14px !important;
+        border: 1px solid #718078;
+        border-radius: 20px;
+        background: #ffffff;
+        box-shadow: var(--shadow-md);
+    }
+
+    #cuerpoTabla tr:has(.date-cell) > td.date-cell {
+        flex: 1 0 100%;
+        margin: 0 0 4px !important;
+        padding: 0 0 8px !important;
+        border-bottom: 1px solid #d5ddd8;
+    }
+
+    #cuerpoTabla tr:has(.date-cell) > td:nth-child(2) {
+        display: contents !important;
+    }
+
+    #cuerpoTabla td:last-child {
+        border: 0 !important;
+        background: transparent !important;
+    }
+
+    #cuerpoTabla tr:has(.date-cell) > td:nth-last-child(-n + 3) {
+        display: flex !important;
+        flex: 0 0 44px;
+        order: 4;
+        align-items: center;
+        justify-content: center;
+        margin: 10px 0 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        background: transparent !important;
+    }
+
+    #cuerpoTabla .assignment-field {
+        display: flex;
+        flex: 1 0 100%;
+        width: 100%;
+        min-width: 0;
+        align-items: center;
+        gap: 10px;
+        margin-top: 8px;
+    }
+
+    #cuerpoTabla .assignment-label {
+        display: block;
+        flex: 0 0 32%;
+        color: #27382f;
+        font-size: 0.78rem;
+        font-weight: 750;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+    }
+
+    #cuerpoTabla .assignment-field select {
+        flex: 1 1 0;
+        width: 100%;
+        min-width: 0;
+        min-height: 46px;
+        margin: 0 !important;
+        padding: 8px 32px 8px 12px !important;
+        border: 1px solid #718078 !important;
+        border-radius: 13px !important;
+        background-color: #ffffff !important;
+        box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
+        color: #17211d !important;
+        font-weight: 650;
+    }
+
+    #cuerpoTabla button.row-action-lock,
+    #cuerpoTabla button.row-action-assign,
+    #cuerpoTabla button.row-action-clear {
+        width: 44px !important;
+        height: 44px !important;
+        min-width: 44px !important;
+        min-height: 44px !important;
+        padding: 0 !important;
+        border: 1px solid #718078 !important;
+        border-radius: 50% !important;
+        box-shadow: 0 1px 4px rgb(0 0 0 / 18%);
+        font-size: 1.1rem;
+    }
+
+    #cuerpoTabla button.row-action-lock {
+        background: #dce8f3 !important;
+        color: #254764 !important;
+    }
+
+    #cuerpoTabla button.row-action-assign {
+        background: #e0f2e3 !important;
+        color: #23613a !important;
+    }
+
+    #cuerpoTabla button.row-action-clear {
+        background: #f9e6e3 !important;
+        color: #8d3027 !important;
+    }
+
+    [data-theme="dark"] #cuerpoTabla tr:has(.date-cell) {
+        border-color: #bac6d0;
+        background: #314150;
+    }
+
+    [data-theme="dark"] #cuerpoTabla tr:has(.date-cell) > td.date-cell {
+        border-color: #617282;
+    }
+
+    [data-theme="dark"] #cuerpoTabla .assignment-label {
+        color: #f5f6f7;
+    }
+
+    [data-theme="dark"] #cuerpoTabla .assignment-field select {
+        border-color: #bac6d0 !important;
+        background-color: #202f3c !important;
+        color: #f5f6f7 !important;
+    }
+
+    [data-theme="dark"] #cuerpoTabla button.row-action-lock,
+    [data-theme="dark"] #cuerpoTabla button.row-action-assign,
+    [data-theme="dark"] #cuerpoTabla button.row-action-clear {
+        border-color: #bac6d0 !important;
+    }
+
+    [data-theme="dark"] #cuerpoTabla button.row-action-lock {
+        background: #d3e2f1 !important;
+        color: #172d40 !important;
+    }
+
+    [data-theme="dark"] #cuerpoTabla button.row-action-assign {
+        background: #bcebd0 !important;
+        color: #173d2b !important;
+    }
+    [data-theme="dark"] #cuerpoTabla button.row-action-clear {
+        background: #ffd2cc !important;
+        color: #641e17 !important;
+    }
+}
+
+@media (min-width: 851px) {
+    #cuerpoTabla .assignment-label {
+        display: none;
+    }
+}
