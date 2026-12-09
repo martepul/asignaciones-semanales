@@ -10,13 +10,19 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js"></script>
 
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/tema-meetgen.css">
+    <link rel="stylesheet" href="css/layout-refresh.css">
+    <meta name="theme-color" content="#F9F4EA">
 </head>
 
 <body>
 
     <div class="header-flex">
-        <h1 style="color: var(--text-main); margin: 0; font-size: 1.5rem;">📋 Programa de asignaciones</h1>
-        <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+        <div class="brand">
+            <span class="brand-kicker">PROGRAMA SEMANAL</span>
+            <h1 class="header-title">Programa de asignaciones</h1>
+        </div>
+        <div id="header-actions">
             <button id="btn-theme" class="btn-theme">🌓 Modo</button>
             <button class="btn-random" onclick="asignarAleatoriamente()">🔀 Asignar Todo</button>
             <button class="btn-clear-manual" onclick="abrirModalLimpiezaManual()">Limpiar Manuales</button>
