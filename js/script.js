@@ -44,7 +44,7 @@ if (!participantesData) {
 let manuales = JSON.parse(localStorage.getItem('manuales_v3')) || {};
 let bloqueados = JSON.parse(localStorage.getItem('bloqueados_v1')) || {};
 let sabadoData = JSON.parse(localStorage.getItem('sabadoData_v1')) || {};
-let asignaciones = {};
+let asignaciones = JSON.parse(localStorage.getItem('asignaciones_v1')) || {};
 let columnasElegidas = JSON.parse(localStorage.getItem('columnasElegidas_v1')) || [];
 let listaBosquejos = JSON.parse(localStorage.getItem('listaBosquejos_v1')) || [];
 
@@ -83,9 +83,24 @@ document.addEventListener('DOMContentLoaded', () => {
     if (themeButton) themeButton.addEventListener('click', toggleTheme);
 
     const savedTitle = localStorage.getItem('pdfTitle');
-    const titleInput = document.getElementById('pdfTitle');
-    if (savedTitle && titleInput) titleInput.value = savedTitle;
-    if (titleInput) titleInput.addEventListener('input', () => localStorage.setItem('pdfTitle', titleInput.value));
+    const titleInputs = document.querySelectorAll('#pdfTitle');
+    titleInputs.forEach(titleInput => {
+        if (savedTitle) titleInput.value = savedTitle;
+        titleInput.addEventListener('input', () => {
+            titleInputs.forEach(input => { input.value = titleInput.value; });
+            localStorage.setItem('pdfTitle', titleInput.value);
+        });
+    });
+
+    const subtitleInput = document.getElementById('pdfSubtitle');
+    const savedSubtitle = localStorage.getItem('pdfSubtitle_v1');
+    if (subtitleInput && savedSubtitle) subtitleInput.value = savedSubtitle;
+    if (subtitleInput) subtitleInput.addEventListener('change', () => localStorage.setItem('pdfSubtitle_v1', subtitleInput.value));
+
+    const styleInput = document.getElementById('pdfStyle');
+    const savedStyle = localStorage.getItem('pdfStyle_v1');
+    if (styleInput && savedStyle) styleInput.value = savedStyle;
+    if (styleInput) styleInput.addEventListener('change', () => localStorage.setItem('pdfStyle_v1', styleInput.value));
 
     const diasCheckboxes = document.querySelectorAll('.dia-check');
     const savedDias = JSON.parse(localStorage.getItem('savedDias')) || [];
@@ -102,7 +117,18 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    document.getElementById('fechaInicio').value = new Date().toISOString().split('T')[0];
+    const savedRange = JSON.parse(localStorage.getItem('rangoFechas_v1')) || null;
+    const fechaInicio = document.getElementById('fechaInicio');
+    const fechaFin = document.getElementById('fechaFin');
+    const cantidadFechas = document.getElementById('cantidadFechas');
+    if (savedRange) {
+        if (savedRange.inicio) fechaInicio.value = savedRange.inicio;
+        if (savedRange.final) fechaFin.value = savedRange.final;
+        if (savedRange.cantidad) cantidadFechas.value = savedRange.cantidad;
+    } else {
+        fechaInicio.value = new Date().toISOString().split('T')[0];
+    }
+    guardarRangoFechas();
 
     document.querySelectorAll('.col-check').forEach(check => {
         const rol = check.value;
@@ -134,6 +160,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const fileBosquejos = document.getElementById('fileBosquejos');
     if (fileBosquejos) fileBosquejos.addEventListener('change', (e) => importarDesdeArchivo(e, 'bosquejo'));
+
+    const fileSave = document.getElementById('fileSave');
+    if (fileSave) fileSave.addEventListener('change', importarGuardado);
 
     ajustarPorComboDias();
 });
@@ -665,18 +694,33 @@ function generarFechas() {
 function ajustarPorComboDias() {
     const inicioStr = document.getElementById('fechaInicio').value;
     const dias = document.getElementById('cantidadFechas').value;
+    guardarRangoFechas();
     if (!inicioStr || dias === "custom") return;
 
     let fInicio = new Date(inicioStr + 'T00:00:00');
     let fFin = new Date(fInicio);
     fFin.setDate(fInicio.getDate() + (parseInt(dias) - 1));
     document.getElementById('fechaFin').value = fFin.toISOString().split('T')[0];
+    guardarRangoFechas();
     actualizarTodo();
 }
 
 function manejarCambioFechaManual() {
     document.getElementById('cantidadFechas').value = "custom";
+    guardarRangoFechas();
     actualizarTodo();
+}
+
+function guardarRangoFechas() {
+    const inicio = document.getElementById('fechaInicio');
+    const final = document.getElementById('fechaFin');
+    const cantidad = document.getElementById('cantidadFechas');
+    if (!inicio || !final || !cantidad) return;
+    localStorage.setItem('rangoFechas_v1', JSON.stringify({
+        inicio: inicio.value,
+        final: final.value,
+        cantidad: cantidad.value
+    }));
 }
 
 function actualizarDatosColumnas() {
@@ -696,6 +740,8 @@ function actualizarEncabezado() {
 
 function actualizarTodo() {
     localStorage.setItem('columnasElegidas_v1', JSON.stringify(columnasElegidas));
+    localStorage.setItem('asignaciones_v1', JSON.stringify(asignaciones));
+    guardarRangoFechas();
 
     actualizarVistaParticipantes();
     actualizarVistaBosquejos();
@@ -1030,6 +1076,114 @@ function ejecutarLimpiezaManualModal() {
 
 function guardarSeleccionDias() {
     localStorage.setItem('savedDias', JSON.stringify(obtenerDiasSeleccionados()));
+}
+
+const SAVE_FORMAT_ASIGNACIONES = 'asignaciones-semanales-save';
+
+function exportarGuardado() {
+    guardarRangoFechas();
+    const claves = [
+        'incluirExtrasSabado',
+        'configEtiquetas_v2',
+        'participantesData_v2',
+        'manuales_v3',
+        'bloqueados_v1',
+        'sabadoData_v1',
+        'columnasElegidas_v1',
+        'listaBosquejos_v1',
+        'savedDias',
+        'theme',
+        'pdfTitle',
+        'pdfSubtitle_v1',
+        'pdfStyle_v1',
+        'rangoFechas_v1',
+        'asignaciones_v1'
+    ];
+
+    const guardado = {
+        format: SAVE_FORMAT_ASIGNACIONES,
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        data: Object.fromEntries(claves.map(clave => [clave, localStorage.getItem(clave)]))
+    };
+
+    const archivo = new Blob([JSON.stringify(guardado, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(archivo);
+    const enlace = document.createElement('a');
+    enlace.href = url;
+    enlace.download = `asignaciones-semanales-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(enlace);
+    enlace.click();
+    enlace.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function importarGuardado(evento) {
+    const input = evento.target;
+    const archivo = input.files && input.files[0];
+    if (!archivo) return;
+
+    try {
+        const guardado = JSON.parse(await archivo.text());
+        const datos = guardado && guardado.data;
+        if (
+            !guardado ||
+            guardado.format !== SAVE_FORMAT_ASIGNACIONES ||
+            guardado.version !== 1 ||
+            !datos ||
+            typeof datos !== 'object'
+        ) {
+            throw new Error('El archivo no tiene un formato de guardado válido.');
+        }
+
+        if (!confirm('Cargar este guardado reemplazará los datos actuales de esta computadora. ¿Deseas continuar?')) {
+            return;
+        }
+
+        const claves = [
+            'incluirExtrasSabado',
+            'configEtiquetas_v2',
+            'participantesData_v2',
+            'manuales_v3',
+            'bloqueados_v1',
+            'sabadoData_v1',
+            'columnasElegidas_v1',
+            'listaBosquejos_v1',
+            'savedDias',
+            'theme',
+            'pdfTitle',
+            'pdfSubtitle_v1',
+            'pdfStyle_v1',
+            'rangoFechas_v1',
+            'asignaciones_v1'
+        ];
+
+        const valoresAnteriores = Object.fromEntries(claves.map(clave => [clave, localStorage.getItem(clave)]));
+        try {
+            claves.forEach(clave => {
+                if (!Object.prototype.hasOwnProperty.call(datos, clave) || datos[clave] === null) {
+                    localStorage.removeItem(clave);
+                } else if (typeof datos[clave] === 'string') {
+                    localStorage.setItem(clave, datos[clave]);
+                } else {
+                    throw new Error(`El dato "${clave}" no tiene un formato válido.`);
+                }
+            });
+        } catch (error) {
+            claves.forEach(clave => {
+                if (valoresAnteriores[clave] === null) localStorage.removeItem(clave);
+                else localStorage.setItem(clave, valoresAnteriores[clave]);
+            });
+            throw new Error(`No se pudo cargar el guardado: ${error.message}`);
+        }
+
+        window.location.reload();
+    } catch (error) {
+        console.error('Error al cargar el archivo de guardado.', error);
+        alert(`No se pudo cargar el archivo de guardado. ${error.message}`);
+    } finally {
+        input.value = '';
+    }
 }
 
 function guardarDatoSabado(input) {

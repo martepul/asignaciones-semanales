@@ -599,6 +599,23 @@ td {
     color: var(--refresh-blue);
 }
 
+.btn-export-save,
+.btn-import-save {
+    white-space: nowrap;
+}
+
+.btn-export-save {
+    border-color: transparent;
+    background: var(--refresh-green-soft);
+    color: var(--refresh-green);
+}
+
+.btn-import-save {
+    border-color: transparent;
+    background: var(--refresh-amber-soft);
+    color: var(--refresh-amber);
+}
+
 .participant-row,
 .participant-list li,
 .modal-tag-item,
