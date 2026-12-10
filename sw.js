@@ -1,4 +1,4 @@
-const VERSION = 'v4';
+const VERSION = 'v5';
 const CACHE = `asignaciones-${VERSION}`;
 
 const ARCHIVOS = [
@@ -7,7 +7,7 @@ const ARCHIVOS = [
   './css/style.css',
   './css/tema-meetgen.css',
   './css/layout-refresh.css',
-  './js/script.js',
+  './js/script.js?v=5',
   './manifest.webmanifest',
   './icons/favicon.ico',
   './icons/icon-192.png',
