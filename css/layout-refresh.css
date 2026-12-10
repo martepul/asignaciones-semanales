@@ -1251,7 +1251,7 @@ td {
     }
 
     #contenedorBotonesDinamicos {
-        display: none !important;
+        display: grid !important;
     }
 
     .export-controls {
@@ -2353,6 +2353,52 @@ thead th:last-child {
     color: var(--rose);
 }
 
+.participant-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.participant-tags .tag-btn {
+    min-width: 34px;
+    padding: 4px 9px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--ink-2);
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.participant-tags .tag-btn.active {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--accent-contrast);
+}
+
+#modalEtiquetas .modal-content {
+    box-sizing: border-box;
+    max-height: min(85vh, 900px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+@media (max-width: 600px) {
+    #modalEtiquetas.modal-overlay {
+        align-items: center;
+        padding: max(12px, env(safe-area-inset-top, 0px)) 12px max(12px, env(safe-area-inset-bottom, 0px));
+    }
+
+    #modalEtiquetas .modal-content {
+        width: 100%;
+        max-height: calc(100vh - 24px);
+        max-height: min(85vh, calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 24px));
+        padding: 16px;
+        border-radius: 20px;
+    }
+}
+
 /* ---------- 11. MÓVIL ---------- */
 @media (max-width: 850px) {
     #header-actions button,
@@ -2545,5 +2591,137 @@ thead th:last-child {
 @media (min-width: 851px) {
     #cuerpoTabla .assignment-label {
         display: none;
+    }
+}
+
+.mobile-pdf-action {
+    display: none;
+}
+
+#contenedorBotonesDinamicos {
+    display: grid;
+    gap: 5px;
+    border: 0;
+    padding: 0;
+}
+
+@media (max-width: 700px) {
+    body {
+        padding-bottom: calc(92px + env(safe-area-inset-bottom));
+    }
+
+    .content-area > .btn-export {
+        display: none;
+    }
+
+    .header-flex {
+        display: block;
+        margin-bottom: 12px;
+        padding-bottom: 12px;
+    }
+
+    #header-actions {
+        position: fixed;
+        z-index: 60;
+        right: 12px;
+        bottom: calc(10px + env(safe-area-inset-bottom));
+        left: 12px;
+        display: flex !important;
+        width: auto !important;
+        max-width: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 5px;
+        padding: 8px;
+        overflow: visible;
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        background: var(--card-bg);
+        box-shadow: var(--refresh-shadow);
+        -webkit-mask-image: none;
+        mask-image: none;
+    }
+
+    #header-actions > button,
+    #header-actions > .toolbar-more > summary {
+        box-sizing: border-box;
+        display: flex;
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 44px;
+        align-items: center;
+        justify-content: center;
+        margin: 0;
+        padding: 6px 3px;
+        border-radius: 12px;
+        font-size: 0.7rem;
+        line-height: 1.15;
+        text-align: center;
+        white-space: normal;
+    }
+
+    #header-actions .btn-random {
+        border-color: var(--refresh-teal);
+        background: var(--refresh-teal);
+        color: #fff;
+    }
+
+    #header-actions .mobile-pdf-action {
+        display: flex;
+        border-color: var(--pop);
+        background: var(--pop);
+        color: var(--pop-contrast);
+    }
+
+    #header-actions #toggleSidebar {
+        width: auto;
+        background: var(--refresh-blue-soft);
+        color: var(--refresh-blue);
+    }
+
+    #header-actions .toolbar-more {
+        position: relative;
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    #header-actions .toolbar-more > summary {
+        list-style: none;
+        cursor: pointer;
+    }
+
+    #header-actions .toolbar-more > summary::-webkit-details-marker {
+        display: none;
+    }
+
+    #header-actions .toolbar-more-menu {
+        position: absolute;
+        top: auto;
+        right: 0;
+        bottom: calc(100% + 10px);
+        width: min(270px, calc(100vw - 24px));
+        max-height: min(60dvh, 520px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    #header-actions .toolbar-more-menu button {
+        width: 100%;
+        min-height: 44px;
+        padding: 9px 12px;
+        text-align: left;
+    }
+
+    #header-actions #contenedorBotonesDinamicos {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 5px;
+        border: 0;
+        padding: 0;
+    }
+
+    #header-actions #contenedorBotonesDinamicos button {
+        min-width: 0;
+        white-space: normal;
     }
 }

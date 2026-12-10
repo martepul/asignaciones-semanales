@@ -78,10 +78,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (window.matchMedia('(max-width: 850px)').matches) {
         const layout = document.querySelector('.main-layout');
         if (layout) layout.classList.add('sidebar-hidden');
-        const icon = document.getElementById('sidebarIcon');
-        const text = document.getElementById('sidebarText');
-        if (icon) icon.innerText = '➡️';
-        if (text) text.innerText = 'Mostrar Panel';
+    }
+    const sidebarButton = document.getElementById('toggleSidebar');
+    const sidebarIsHidden = document.querySelector('.main-layout')?.classList.contains('sidebar-hidden') || false;
+    if (sidebarButton) {
+        sidebarButton.setAttribute('aria-expanded', String(!sidebarIsHidden));
+        sidebarButton.setAttribute('aria-label', sidebarIsHidden ? 'Abrir panel de configuración' : 'Cerrar panel de configuración');
     }
 
     if ('serviceWorker' in navigator) {
@@ -230,8 +232,10 @@ function toggleSidebar() {
     const isHidden = layout.classList.toggle('sidebar-hidden');
     if (btn) {
         btn.classList.toggle('sidebar-hidden-active', isHidden);
-        if (icon) icon.innerText = isHidden ? "➡️" : "⬅️";
-        if (text) text.innerText = isHidden ? "Mostrar Panel" : "Ocultar Panel";
+        btn.setAttribute('aria-expanded', String(!isHidden));
+        btn.setAttribute('aria-label', isHidden ? 'Abrir panel de configuración' : 'Cerrar panel de configuración');
+        if (icon) icon.innerText = '⚙️';
+        if (text) text.innerText = 'Panel';
     }
     setTimeout(() => { actualizarTodo(); }, 300);
 }
@@ -243,8 +247,8 @@ function actualizarVistaParticipantes() {
     if (!listaUL) return;
     listaUL.innerHTML = participantesData.map((p, idx) => {
         const tagsHtml = configEtiquetas.map(eti => {
-            const isActive = p.tags.includes(eti.id) ? 'active' : '';
-            return `<button class="tag-btn ${isActive}" title="${eti.desc}" onclick="toggleTag(${idx}, '${eti.id}')">${eti.id}</button>`;
+            const isActive = p.tags.includes(eti.id);
+            return `<button type="button" class="tag-btn${isActive ? ' active' : ''}" aria-pressed="${isActive}" title="${eti.desc}" onclick="toggleTag(${idx}, '${eti.id}')">${eti.id}</button>`;
         }).join('');
 
         return `
