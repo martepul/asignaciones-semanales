@@ -140,12 +140,15 @@ document.addEventListener('DOMContentLoaded', () => {
     const fechaInicio = document.getElementById('fechaInicio');
     const fechaFin = document.getElementById('fechaFin');
     const cantidadFechas = document.getElementById('cantidadFechas');
-    if (savedRange) {
+    if (savedRange?.inicio && savedRange?.final && savedRange.final >= savedRange.inicio) {
         if (savedRange.inicio) fechaInicio.value = savedRange.inicio;
         if (savedRange.final) fechaFin.value = savedRange.final;
         if (savedRange.cantidad) cantidadFechas.value = savedRange.cantidad;
     } else {
-        fechaInicio.value = new Date().toISOString().split('T')[0];
+        const hoy = new Date();
+        hoy.setMinutes(hoy.getMinutes() - hoy.getTimezoneOffset());
+        fechaInicio.value = hoy.toISOString().split('T')[0];
+        cantidadFechas.value = '7';
     }
     guardarRangoFechas();
     [fechaInicio, fechaFin].forEach(fecha => {
@@ -751,6 +754,7 @@ function guardarRangoFechas() {
     const final = document.getElementById('fechaFin');
     const cantidad = document.getElementById('cantidadFechas');
     if (!inicio || !final || !cantidad) return;
+    if (!inicio.value || !final.value || final.value < inicio.value) return;
     localStorage.setItem('rangoFechas_v1', JSON.stringify({
         inicio: inicio.value,
         final: final.value,
