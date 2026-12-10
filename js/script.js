@@ -87,10 +87,16 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if ('serviceWorker' in navigator) {
+        const alreadyControlled = Boolean(navigator.serviceWorker.controller);
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+            if (alreadyControlled) window.location.reload();
+        });
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js').catch((error) => {
-                console.warn('No se pudo registrar el service worker.', error);
-            });
+            navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+                .then((registration) => registration.update())
+                .catch((error) => {
+                    console.warn('No se pudo actualizar el service worker.', error);
+                });
         });
     }
 
