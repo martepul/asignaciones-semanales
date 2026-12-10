@@ -739,7 +739,11 @@ function ajustarPorComboDias() {
     const inicioStr = document.getElementById('fechaInicio').value;
     const dias = document.getElementById('cantidadFechas').value;
     guardarRangoFechas();
-    if (!inicioStr || dias === "custom") return;
+    if (!inicioStr) return;
+    if (dias === "custom") {
+        actualizarTodo();
+        return;
+    }
 
     let fInicio = new Date(inicioStr + 'T00:00:00');
     let fFin = new Date(fInicio);
