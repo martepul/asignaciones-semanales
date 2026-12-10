@@ -148,6 +148,12 @@ document.addEventListener('DOMContentLoaded', () => {
         fechaInicio.value = new Date().toISOString().split('T')[0];
     }
     guardarRangoFechas();
+    [fechaInicio, fechaFin].forEach(fecha => {
+        fecha.addEventListener('input', () => {
+            cantidadFechas.value = 'custom';
+            guardarRangoFechas();
+        });
+    });
 
     document.querySelectorAll('.col-check').forEach(check => {
         const rol = check.value;
