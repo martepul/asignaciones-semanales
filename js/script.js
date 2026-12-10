@@ -154,6 +154,14 @@ document.addEventListener('DOMContentLoaded', () => {
             guardarRangoFechas();
         });
     });
+    window.addEventListener('pagehide', () => {
+        const rangoGuardado = JSON.parse(localStorage.getItem('rangoFechas_v1') || 'null');
+        if (rangoGuardado &&
+            (rangoGuardado.inicio !== fechaInicio.value || rangoGuardado.final !== fechaFin.value)) {
+            cantidadFechas.value = 'custom';
+        }
+        guardarRangoFechas();
+    });
 
     document.querySelectorAll('.col-check').forEach(check => {
         const rol = check.value;
