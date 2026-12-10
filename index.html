@@ -39,43 +39,30 @@
             <h1 class="header-title">Programa de asignaciones</h1>
         </div>
         <div id="header-actions">
-            <button id="btn-theme" class="btn-theme">🌓 Modo</button>
-            <button class="btn-random" onclick="asignarAleatoriamente()">🔀 Asignar Todo</button>
-            <button class="btn-clear-manual" onclick="abrirModalLimpiezaManual()">Limpiar Manuales</button>
-            <button class="btn-clear" onclick="limpiarAsignaciones()">Vaciar Todo</button>
-            <button type="button" class="btn-export-save" onclick="exportarGuardado()">💾 Guardar respaldo</button>
-            <button type="button" class="btn-import-save" onclick="document.getElementById('fileSave').click()">📂 Cargar respaldo</button>
-            <input type="file" id="fileSave" accept=".json,application/json" hidden>
-            <button id="toggleSidebar" class="btn-theme" onclick="toggleSidebar()">
-                <span id="sidebarIcon" class="icon">⬅️</span>
-                <span id="sidebarText" class="text">Ocultar Panel</span>
+            <button type="button" class="btn-random" onclick="asignarAleatoriamente()">🔀 Asignar todo</button>
+            <button type="button" class="mobile-pdf-action" onclick="exportarPDF()" aria-label="Descargar PDF">📄 PDF</button>
+            <button type="button" id="toggleSidebar" class="btn-theme" aria-controls="panelConfiguracion"
+                aria-expanded="true" onclick="toggleSidebar()">
+                <span id="sidebarIcon" class="icon">⚙️</span>
+                <span id="sidebarText" class="text">Panel</span>
             </button>
-
-            <div id="contenedorBotonesDinamicos"
-                style="display: flex; gap: 5px; border-left: 1px solid #ccc; padding-left: 10px;"></div>
+            <details class="toolbar-more">
+                <summary>Más</summary>
+                <div class="toolbar-more-menu">
+                    <button type="button" id="btn-theme" class="btn-theme">🌓 Cambiar tema</button>
+                    <button type="button" class="btn-clear-manual" onclick="abrirModalLimpiezaManual()">Limpiar Manuales</button>
+                    <button type="button" class="btn-clear" onclick="limpiarAsignaciones()">Vaciar Todo</button>
+                    <button type="button" class="btn-export-save" onclick="exportarGuardado()">💾 Guardar respaldo</button>
+                    <button type="button" class="btn-import-save" onclick="document.getElementById('fileSave').click()">📂 Cargar respaldo</button>
+                    <input type="file" id="fileSave" accept=".json,application/json" hidden>
+                    <div id="contenedorBotonesDinamicos"></div>
+                </div>
+            </details>
         </div>
     </div>
 
     <div class="main-layout">
         <div class="content-area">
-            <div class="table-container">
-                <table id="tablaAsignaciones">
-                    <thead>
-                        <tr>
-                            <th>Fecha / Día</th>
-                            <th>Plataforma</th>
-                            <th colspan="2">Audio y Video</th>
-                            <th colspan="2">Micrófonos</th>
-                            <th>Entrada</th>
-                            <th>Estacionamiento</th>
-                            <th class="btn-tool">Bloq.</th>
-                            <th class="btn-tool">Asignar</th>
-                            <th class="btn-tool">Limpiar</th>
-                        </tr>
-                    </thead>
-                    <tbody id="cuerpoTabla"></tbody>
-                </table>
-            </div>
             <div class="export-controls"
                 style="margin-bottom: 15px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
                 <div class="control-group">
@@ -117,10 +104,28 @@
                 </div>
             </div>
             <button class="btn-export" onclick="exportarPDF()">📄 DESCARGAR PDF</button>
+            <div class="table-container">
+                <table id="tablaAsignaciones">
+                    <thead>
+                        <tr>
+                            <th>Fecha / Día</th>
+                            <th>Plataforma</th>
+                            <th colspan="2">Audio y Video</th>
+                            <th colspan="2">Micrófonos</th>
+                            <th>Entrada</th>
+                            <th>Estacionamiento</th>
+                            <th class="btn-tool">Bloq.</th>
+                            <th class="btn-tool">Asignar</th>
+                            <th class="btn-tool">Limpiar</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cuerpoTabla"></tbody>
+                </table>
+            </div>
         </div>
 
         <div class="sidebar-overlay" onclick="toggleSidebar()" aria-hidden="true"></div>
-        <aside class="sidebar">
+        <aside id="panelConfiguracion" class="sidebar">
             <div class="control-group">
                 <h3>Título del PDF</h3>
                 <div style="margin-top: 5px;">
@@ -287,7 +292,7 @@
 
     <script src="js/script.js"></script>
 
-    <div id="modalLimpiezaManual" class="modal" style="display: none;">
+    <div id="modalLimpiezaManual" class="modal modal-overlay" style="display: none;">
         <div class="modal-content">
             <span class="close-button" onclick="cerrarModalLimpiezaManual()">&times;</span>
             <h2>🧹 Limpiar Asignaciones Manuales</h2>
@@ -304,7 +309,7 @@
         </div>
     </div>
 
-    <div id="modalEtiquetas" class="modal" style="display: none;">
+    <div id="modalEtiquetas" class="modal modal-overlay" style="display: none;">
         <div class="modal-content" style="max-width: 500px;">
             <span class="close-button" onclick="cerrarModalEtiquetas()">&times;</span>
             <h2>⚙️ Gestor de Etiquetas</h2>
