@@ -207,41 +207,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (fileSave) fileSave.addEventListener('change', importarGuardado);
 
     ajustarPorComboDias();
-    mostrarAnuncioTelegram();
 });
 
 // --- FUNCIONES DE INTERFAZ ---
-
-async function mostrarAnuncioTelegram() {
-    const apiUrl = document.querySelector('meta[name="announcement-api-url"]')?.content.trim();
-    if (!apiUrl) {
-        console.info('Anuncios de Telegram desactivados: configura el endpoint en announcement-api-url.');
-        return;
-    }
-
-    try {
-        const response = await fetch(apiUrl, { cache: 'no-store' });
-        if (!response.ok) throw new Error(`El endpoint respondió con HTTP ${response.status}.`);
-        const data = await response.json();
-        const texto = data.announcement?.text;
-        if (typeof texto !== 'string' || !texto.trim()) return;
-
-        const banner = document.getElementById('telegramAnnouncement');
-        if (!banner) return;
-        banner.textContent = texto;
-        banner.hidden = false;
-        window.requestAnimationFrame(() => banner.classList.add('is-visible'));
-        window.setTimeout(() => {
-            banner.classList.remove('is-visible');
-            window.setTimeout(() => {
-                banner.hidden = true;
-                banner.textContent = '';
-            }, 200);
-        }, 10000);
-    } catch (error) {
-        console.warn('No se pudo cargar el anuncio de Telegram.', error);
-    }
-}
 
 function toggleExtrasSabado(valor) {
     incluirExtrasSabado = valor;
