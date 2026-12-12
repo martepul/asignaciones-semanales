@@ -644,23 +644,37 @@ function obtenerHabilitadosParaRol(rolBase) {
 function asignarFila(id) {
     if (bloqueados[id]) return;
 
+    const fechas = generarFechas();
+    const indiceFecha = fechas.findIndex(fecha => fecha.toISOString().split('T')[0] === id);
+    const idFechaAnterior = indiceFecha > 0
+        ? fechas[indiceFecha - 1].toISOString().split('T')[0]
+        : null;
+    const asignadosFechaAnterior = idFechaAnterior
+        ? new Set([
+            ...Object.values(manuales[idFechaAnterior] || {}),
+            ...Object.values(asignaciones[idFechaAnterior] || {})
+        ])
+        : new Set();
+
     let rolesPlano = [];
     columnasElegidas.forEach(col => {
         for (let i = 0; i < col.cantidad; i++) rolesPlano.push(`${col.id}_${i}`);
     });
 
     if (!asignaciones[id]) asignaciones[id] = {};
-    let yaAsignadosHoy = Object.values(manuales[id] || {});
+    const yaAsignadosHoy = new Set(Object.values(manuales[id] || {}));
 
     rolesPlano.forEach(rolUnico => {
         if (!manuales[id]?.[rolUnico]) {
+            delete asignaciones[id][rolUnico];
             const rolBase = rolUnico.substring(0, rolUnico.lastIndexOf('_'));
-            const candidatos = obtenerHabilitadosParaRol(rolBase).filter(nombre => !yaAsignadosHoy.includes(nombre));
+            const candidatos = obtenerHabilitadosParaRol(rolBase)
+                .filter(nombre => !yaAsignadosHoy.has(nombre) && !asignadosFechaAnterior.has(nombre));
 
             if (candidatos.length > 0) {
                 const elegido = candidatos[Math.floor(Math.random() * candidatos.length)];
                 asignaciones[id][rolUnico] = elegido;
-                yaAsignadosHoy.push(elegido);
+                yaAsignadosHoy.add(elegido);
             }
         }
     });
