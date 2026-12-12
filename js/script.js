@@ -635,8 +635,6 @@ function borrarFila(id) {
 
 function obtenerHabilitadosParaRol(rolBase) {
     const etiquetasPermitidas = configEtiquetas.filter(eti => eti.columnas.includes(rolBase)).map(eti => eti.id);
-    if (etiquetasPermitidas.length === 0) return participantesData.map(p => p.nombre).sort();
-
     return participantesData
         .filter(p => p.tags.some(tag => etiquetasPermitidas.includes(tag)))
         .map(p => p.nombre)
